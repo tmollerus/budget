@@ -336,7 +336,7 @@ export class BudgetApiStack extends Stack {
       'putHandler',
       'v1',
       '/handlers/users/item.ts',
-      '/budgets/{budgetGuid}/users/{email}',
+      '/users/{email}',
       [ aws_apigatewayv2.HttpMethod.PUT ]
     );
   }
