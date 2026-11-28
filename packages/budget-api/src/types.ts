@@ -107,6 +107,7 @@ export interface UserRecord {
   active: boolean;
   dateLastLogin: string;
   password: string;
+  newPassword?: string;
   dateCreated: string;
   dateModified: string;
 }

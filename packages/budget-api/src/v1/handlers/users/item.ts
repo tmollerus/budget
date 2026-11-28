@@ -8,18 +8,19 @@ export const putHandler = async (event: APIGatewayEvent, context: Context): Prom
 
   const email = event.pathParameters?.email || '';
   const userRecord: UserRecord = JSON.parse(event.body || '{}');
-  const hashedPassword = await hashPassword(userRecord.password);
+  const hashedCurrentPassword = await hashPassword(userRecord.password);
+  const hashedNewPassword = await hashPassword(userRecord.newPassword!);
 
   try {
-    const authorizedUser = await getAuthorizedUser(email, hashedPassword);
+    const authorizedUser = await getAuthorizedUser(email, hashedCurrentPassword);
     if (!authorizedUser) {
       return {
         statusCode: 404,
-        body: JSON.stringify({ error: 'User not found' }),
+        body: JSON.stringify({ error: 'Username and/or password incorrect' }),
       };
     }
 
-    await updateUserRecord(authorizedUser.guid, email, hashedPassword);
+    await updateUserRecord(authorizedUser.guid, email, hashedNewPassword);
 
     return {
       statusCode: 200,
