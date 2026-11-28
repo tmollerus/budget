@@ -330,6 +330,15 @@ export class BudgetApiStack extends Stack {
       '/budgets/{budgetGuid}/categories/{categoryGuid}/subcategories',
       [ aws_apigatewayv2.HttpMethod.POST ]
     );
+
+    createLambdaAndRoute(
+      'UpdateUserInfo',
+      'putHandler',
+      'v1',
+      '/handlers/users/item.ts',
+      '/budgets/{budgetGuid}/users/{email}',
+      [ aws_apigatewayv2.HttpMethod.PUT ]
+    );
   }
 }
 
