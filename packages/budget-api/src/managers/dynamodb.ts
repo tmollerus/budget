@@ -35,6 +35,31 @@ export const getBudget = async (guid: string): Promise<BudgetRecord | void> => {
   }
 };
 
+export const getAuthorizedUser = async (email: string, password: string): Promise<BudgetRecord | void> => {
+  const client = await getClient();
+
+  try {
+    // Query efficiency 1/1 100%
+    const getUserCommand = new QueryCommand({
+      TableName: process.env.DYNAMODB_TABLE_NAME,
+      IndexName: process.env.DYNAMODB_INDEX_NAME,
+      KeyConditionExpression: "sk = :userId",
+      ExpressionAttributeValues: {
+        ":userId": `user#${email}`,
+        ":password": password,
+      },
+      ReturnConsumedCapacity: "INDEXES"
+    });
+
+    const getUserResponse: QueryCommandOutput = await client.send(getUserCommand);
+    console.log(logQueryEfficiency('getAuthorizedUser - get authorized user by email and password', getUserResponse));
+
+    return getUserResponse.Items?.[0] as BudgetRecord | undefined;
+  } catch (err) {
+    console.error(err);
+  }
+};
+
 export const getBudgetByEmail = async (email: string): Promise<BudgetRecord | void> => {
   const client = await getClient();
 
@@ -314,6 +339,28 @@ export const createUserRecord = async (budgetGuid: string, email: string, fullNa
         active: true,
         dateLastLogin: new Date().toISOString(),
         dateCreated: new Date().toISOString(),
+        dateModified: new Date().toISOString(),
+      },
+    });
+
+    const response = await client.send(command);
+    return response.Items?.[0];
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+export const updateUserRecord = async (budgetGuid: string, email: string, password: string): Promise<any> => {
+  const client = await getClient();
+
+  try {
+    console.log('Updating user', { budgetGuid });
+    const command = new PutCommand({
+      TableName: process.env.DYNAMODB_TABLE_NAME,
+      Item: {
+        pk: `budget#${budgetGuid}`,
+        sk: `user#${email}`,
+        password: password,
         dateModified: new Date().toISOString(),
       },
     });
